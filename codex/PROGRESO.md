@@ -4,7 +4,7 @@ _Codex: agrega una entrada al final en cada corrida (fecha y hora de Ecuador, ta
 
 ## Estado
 - Tarea actual: T0–T16 completadas en `prueba/`. Sigue la revisión en los celulares de Elba y Jonathan.
-- Última corrida: 28-nov-2026, desde las 14:23 (Ecuador) · Revisión de las ocho capturas adjuntas
+- Última corrida: 28-nov-2026, desde las 14:33 (Ecuador) · Revisión de las ocho capturas adjuntas
 
 ## Preguntas para Jonathan
 - (ninguna)
@@ -994,3 +994,20 @@ Las 17 tareas de `TAREAS.md` están completas. Comparé Bienvenida, Inicio y Rep
 `python3 -u codex/pruebas/correr.py` terminó con código 0. Pasaron 61 pruebas en Chromium a 390×844 y las mismas 61 con el perfil emulado de iPhone 14 Pro. La batería incluyó comprobaciones a 360×800, intercambio con la versión 1 en ambos sentidos y recarga sin conexión.
 
 La revisión modifica únicamente esta bitácora. En el iPhone de Elba queda por comprobar el espacio de la muesca y la barra inferior en Safari, y el guardado de Plantillas con el teclado abierto. En ambos celulares siguen pendientes los recorridos de instalación, envío, recepción y restauración del respaldo.
+
+### 28-nov-2026 · 14:33–14:40 (Ecuador) · Revisión de las ocho capturas adjuntas
+
+T0–T16 están marcadas como completas en `TAREAS.md`. Revisé las ocho capturas oscuras y reproduje sus vistas en Chromium. Las seis capturas etiquetadas como iPhone 14 Pro usan el área visible de Playwright de 393×660. Repetí esas vistas con el mismo perfil a 393×852.
+
+- **Bienvenida, 390×844.** El mensaje de 29 px ocupa tres líneas y deja «lugar» sola. En `Bienvenida.png` ocupa dos líneas a 22 px. La prueba de títulos de T16 aplica el rango de 28–30 px también a este mensaje.
+- **Inicio, 360×800.** «Buenos días, Elba» se parte antes del nombre a 29 px. En `Main.png`, el saludo de 25 px ocupa una línea. «Sin ventas en octubre» cae debajo del título de la tarjeta y, con la invitación abierta, la barra inferior cubre los últimos 11 px del renglón de ganancia. Ese renglón se ve completo al desplazar 48 px. «Buscar en SPARATI» cabe entero.
+- **Plantillas de WhatsApp.** El encabezado ocupa dos líneas en ambas alturas. En 393×660 quedan 14 px del botón «Guardar despedida» debajo del borde. A 393×852 se ve completo. Guardé una despedida de dos líneas y confirmé que se recupera al volver a abrir la pantalla en ambas alturas.
+- **Categorías.** A 393×660 el borde corta los últimos 2 px de la fila «Muestras y regalos» y deja «Otros» debajo. «Otros» se ve completo al desplazar. Las dos filas caben en la primera vista a 393×852.
+- **Preferencias.** En la posición capturada a 393×660, la fila «Plantillas de WhatsApp» sobresale 7 px del área visible por abajo. La fila cabe completa a 393×852.
+- **Ajustes › Avanzado.** «Borrar todo» se ve tenue mientras está desactivado. El contraste del texto sobre la tarjeta oscura es 2,76:1 con la opacidad de 45 %. Al escribir «BORRAR», el botón se habilita y el contraste sube a 8,33:1. La instrucción se lee completa.
+- **Ajustes.** Envío y respaldo se ven completos. A 393×660 quedan 12 px del selector «Elba / Jonathan» debajo del borde. El selector cabe entero a 393×852.
+- **Historial de ventas.** A 393×660, al centrar la primera venta de dos productos, la franja de prueba cubre los 8 px superiores de las acciones de WhatsApp y Excel. «Vender» se superpone a la tercera venta. El mismo recorrido a 393×852 deja a la vista las dos acciones y la tercera venta completas. Al final del desplazamiento, la última tarjeta queda 45 px por encima de la barra inferior en ambas alturas.
+
+El registro de `python3 -u codex/pruebas/correr.py` confirmó 61 pruebas aprobadas en Chromium a 390×844 y las mismas 61 con el perfil de iPhone 14 Pro. Incluyó las comprobaciones a 360×800, el intercambio con la versión 1 en ambos sentidos y la recarga sin conexión. La sesión de seguimiento se cerró con código 143 mientras el registro seguía avanzando. Comprobé los 122 resultados al terminar, sin duplicados por perfil.
+
+La revisión queda registrada en esta bitácora. En el Safari del iPhone de Elba queda por verificar el espacio de la muesca y la barra inferior, y el guardado de Plantillas con el teclado abierto. En ambos celulares quedan pendientes los recorridos de instalación, envío, recepción y restauración del respaldo.
