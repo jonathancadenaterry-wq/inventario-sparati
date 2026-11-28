@@ -4,7 +4,7 @@ _Codex: agrega una entrada al final en cada corrida (fecha y hora de Ecuador, ta
 
 ## Estado
 - Tarea actual: T0–T16 completadas en `prueba/`. Sigue la revisión en los celulares de Elba y Jonathan.
-- Última corrida: 28-nov-2026, desde las 14:14 (Ecuador) · Revisión de las ocho capturas adjuntas
+- Última corrida: 28-nov-2026, desde las 14:23 (Ecuador) · Revisión de las ocho capturas adjuntas
 
 ## Preguntas para Jonathan
 - (ninguna)
@@ -977,3 +977,20 @@ Las 17 tareas de `TAREAS.md` están marcadas como completas. Comparé las captur
 El registro de `python3 -u codex/pruebas/correr.py` contiene 61 pruebas aprobadas a 390×844 y las mismas 61 con el perfil iPhone 14 Pro de Chromium. Incluye las comprobaciones a 360×800, el intercambio con la versión 1 y la recarga sin conexión. La sesión de seguimiento devolvió el código 143 mientras el registro seguía avanzando. Confirmé en el archivo los 122 resultados sin duplicados por perfil.
 
 La revisión solo modifica esta bitácora. Queda por comprobar en el iPhone de Elba el espacio de la muesca y de la barra inferior, y el guardado de Plantillas con el teclado de Safari abierto. Siguen pendientes en ambos celulares la instalación, el envío, la recepción y la restauración del respaldo.
+
+### 28-nov-2026 · 14:23 (Ecuador) · Revisión de las ocho capturas adjuntas
+
+Las 17 tareas de `TAREAS.md` están completas. Comparé Bienvenida, Inicio y Reportes con sus maquetas y repetí las vistas oscuras en Chromium. Las seis capturas del perfil iPhone 14 Pro miden 393×660. Repetí el recorrido a esa altura y a 393×852.
+
+- **Bienvenida.** El mensaje mide 29 px y ocupa tres líneas, con «lugar» sola. La maqueta usa 22 px y dos líneas. La prueba de títulos de T16 incluye este mensaje en el rango de 28–30 px.
+- **Inicio a 360×800.** El saludo de 29 px deja «Elba» en la segunda línea. La maqueta usa 25 px y una línea. Con la invitación visible, la comparación con octubre baja debajo del título de ventas y la barra inferior cubre 11 px de la línea de ganancia hasta que se desplaza. El buscador se lee entero.
+- **Plantillas de WhatsApp.** El título ocupa dos líneas en ambas alturas. A 393×660 quedan 14 px de «Guardar despedida» debajo del borde. El botón se ve completo a 393×852. Guardé una despedida de dos líneas y la recuperé al reabrir Plantillas en ambas alturas.
+- **Categorías.** A 393×660 se cortan los últimos 2 px de «Muestras y regalos» y «Otros» queda debajo. Ambas filas aparecen al desplazar y se ven completas en la primera vista a 393×852.
+- **Preferencias.** La posición capturada deja 7 px de «Plantillas de WhatsApp» debajo del borde. La fila queda completa a 393×852.
+- **Ajustes › Avanzado.** «Borrar todo» se ve tenue cuando está desactivado. La opacidad del 45 % deja el texto con un contraste de aproximadamente 2,8:1 sobre la tarjeta oscura. La instrucción para habilitarlo se lee completa.
+- **Ajustes.** Envío y respaldo se ven completos. A 393×660 quedan 12 px del selector «Elba / Jonathan» debajo del borde. El selector se ve entero a 393×852.
+- **Historial de ventas.** En la posición capturada a 393×660, la franja fija cubre los 8 px superiores de las acciones de WhatsApp y Excel, y «Vender» se superpone a la tercera venta. Las acciones quedan a la vista al desplazar. En el mismo recorrido a 393×852 se ven completas las acciones y la tercera venta. Al final del historial, la última tarjeta queda 45 px por encima de la barra en ambas alturas.
+
+`python3 -u codex/pruebas/correr.py` terminó con código 0. Pasaron 61 pruebas en Chromium a 390×844 y las mismas 61 con el perfil emulado de iPhone 14 Pro. La batería incluyó comprobaciones a 360×800, intercambio con la versión 1 en ambos sentidos y recarga sin conexión.
+
+La revisión modifica únicamente esta bitácora. En el iPhone de Elba queda por comprobar el espacio de la muesca y la barra inferior en Safari, y el guardado de Plantillas con el teclado abierto. En ambos celulares siguen pendientes los recorridos de instalación, envío, recepción y restauración del respaldo.
