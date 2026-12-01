@@ -4,7 +4,7 @@ _Codex: agrega una entrada al final en cada corrida (fecha y hora de Ecuador, ta
 
 ## Estado
 - Tarea actual: T0–T16 completadas en `prueba/`. Sigue la revisión en los celulares de Elba y Jonathan.
-- Última corrida: 28-nov-2026, desde las 14:54 (Ecuador) · Revisión de las ocho capturas adjuntas
+- Última corrida: 28-nov-2026, desde las 15:04 (Ecuador) · Revisión de las ocho capturas adjuntas
 
 ## Preguntas para Jonathan
 - (ninguna)
@@ -1049,3 +1049,18 @@ Con zonas seguras simuladas de 59 px arriba y 34 px abajo a 393×852, los botone
 El registro de `python3 -u codex/pruebas/correr.py` contiene las mismas 61 pruebas aprobadas en Chromium a 390×844 y en el perfil emulado de iPhone 14 Pro. Incluye las comprobaciones a 360×800, el intercambio con la versión 1 y la recarga sin conexión. La sesión de seguimiento devolvió 143 mientras el registro seguía avanzando. Verifiqué los 122 resultados y repetí las dos pruebas sin conexión del perfil de iPhone en un pase que terminó con código 0.
 
 Queda por comprobar en el Safari del iPhone de Elba el espacio de la muesca y de la barra inferior, y el guardado de Plantillas con el teclado abierto. En ambos celulares siguen pendientes los recorridos de instalación, envío, recepción y restauración de un respaldo.
+
+### 28-nov-2026 · 15:04 (Ecuador) · Revisión de las ocho capturas adjuntas
+
+Las 17 tareas de `TAREAS.md` están marcadas como completas. Revisé las ocho imágenes oscuras, comparé Bienvenida, Inicio y Reportes con las maquetas aprobadas y repetí los recorridos en Chromium. Las seis tomas de iPhone usan el área visible predeterminada de Playwright de 393×660. También repetí esas vistas a 393×852 con el perfil de iPhone 14 Pro.
+
+- **Bienvenida.** A 390×844, el mensaje de 29 px ocupa tres líneas y deja «lugar» sola. En `Bienvenida.png` mide 22 px y cabe en dos. La prueba de títulos de T16 mide el mensaje como título de pantalla.
+- **Inicio.** A 360×800, «Elba» pasa al segundo renglón del saludo de 29 px. En `Main.png` el saludo mide 25 px y cabe en una línea. «Sin ventas en octubre» baja debajo del encabezado. La barra cubre los últimos 11 px de la línea de ganancia con la invitación abierta. Se lee completa tras desplazar 48 px. El buscador cabe entero.
+- **Plantillas de WhatsApp.** El título ocupa dos líneas en ambas alturas. A 393×660 quedan 14 px de «Guardar despedida» debajo del borde. A 393×852 el botón cabe entero. En ambas alturas guardé una despedida de dos líneas y la recuperé al volver a abrir Plantillas.
+- **Categorías.** A 393×660, «Muestras y regalos» queda pegada al borde inferior y «Otros» aparece al desplazar. A 393×852 ambas filas caben desde el comienzo.
+- **Preferencias.** En la posición de la captura, los últimos 7 px de la fila «Plantillas de WhatsApp» quedan debajo del borde a 393×660. La fila cabe completa a 393×852.
+- **Ajustes › Avanzado.** «Borrar todo» se ve tenue mientras está desactivado, con opacidad de 45 %. La instrucción para habilitarlo se lee completa.
+- **Ajustes.** Los controles de envío y respaldo se ven completos. A 393×660, el selector de persona rebasa 12 px el borde inferior. A 393×852 se ve completo.
+- **Historial de ventas.** Al centrar la primera venta de dos productos a 393×660, la franja fija cubre los 8 px superiores de los botones de WhatsApp y Excel, y la barra con «Vender» cubre parte de la tercera venta. A 393×852, los botones y esa venta quedan visibles en la misma posición relativa. Al final del desplazamiento, la última tarjeta queda 45 px por encima de la barra en ambas alturas.
+
+La revisión queda en esta bitácora. En el iPhone de Elba queda comprobar las zonas seguras y el guardado de Plantillas con el teclado de Safari abierto. En ambos celulares queda verificar la instalación, el envío, la recepción y la restauración de un respaldo de prueba.
