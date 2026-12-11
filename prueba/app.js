@@ -532,6 +532,7 @@ const trazosIconos = {
   sync:'<path d="M20 11a8 8 0 0 0-14-5l-2 2"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 21v-5h-5"/>',
   check:'<path d="m5 12 5 5 9-10"/>',
   etiqueta:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+  puntos:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   ajustes:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
 };
 const IC = Object.fromEntries(Object.entries(trazosIconos).map(([nombre, dibujo]) =>
@@ -539,7 +540,7 @@ const IC = Object.fromEntries(Object.entries(trazosIconos).map(([nombre, dibujo]
 ));
 
 // ---------- Vistas principales ----------
-const RUTAS = {inicio:'', venta:'#inventario', uso:'#uso-en-spa', pacientes:'#pacientes', ventas:'#reportes'};
+const RUTAS = {inicio:'', venta:'#inventario', uso:'#uso-en-spa', pacientes:'#pacientes', ventas:'#reportes', mas:'#mas'};
 const U = {tab:'inicio', tipo:'venta', qInicio:'', qPac:'', q:{venta:'', uso:''}, filtro:{venta:'todos', uso:'todos'},
   orden:{venta:'nombre', uso:'nombre'}, mes:hoyISO().slice(0, 7), reporte:'ventas', qVentas:''};
 const esInventario = tab => tab === 'venta' || tab === 'uso';
@@ -573,13 +574,13 @@ function prepararNav(){
     ${boton('inventario', 'inventario', 'Inventario', '<span class="punto" id="avisosInventario" aria-hidden="true" hidden></span>')}
     <button class="nav-vender" data-act="vender"><span class="circulo">${IC.bolsa}</span><span>Vender</span></button>
     ${boton('pacientes', 'pacientes', 'Pacientes')}
-    ${boton('ventas', 'reportes', 'Reportes')}
+    ${boton('mas', 'puntos', 'Más')}
   </div>`;
 }
 function marcarPestanaPrincipal(){
   const enFicha = barraPrincipal.closest('.ficha-producto');
   const principal = barraPrincipal.closest('.ficha-paciente') ? 'pacientes' :
-    enFicha || esInventario(U.tab) ? 'inventario' : U.tab;
+    enFicha || esInventario(U.tab) ? 'inventario' : U.tab === 'ventas' ? 'mas' : U.tab;
   const venta = $('.nav-vender', barraPrincipal);
   if(enFicha?.dataset.inventario === 'venta') venta?.setAttribute('aria-label', 'Vender otros productos');
   else venta?.removeAttribute('aria-label');
@@ -603,7 +604,7 @@ function render(){
   const activo = app.contains(document.activeElement) ? document.activeElement : null;
   const tira = $('.filtros-inventario', app);
   const posicionFiltros = tira?.scrollLeft;
-  app.innerHTML = U.tab === 'inicio' ? vInicio() : U.tab === 'ventas' ? vReportes() : U.tab === 'pacientes' ? vPacientes() : vLista(U.tab);
+  app.innerHTML = U.tab === 'inicio' ? vInicio() : U.tab === 'ventas' ? vReportes() : U.tab === 'pacientes' ? vPacientes() : U.tab === 'mas' ? vMas() : vLista(U.tab);
   marcarPestanaPrincipal();
   const lista = $('#listaProd', app);
   prepararFotosInventario(lista);
@@ -702,6 +703,7 @@ function tarjetaVentasInicio(fecha){
       ${r.semana.map(d => `<li><span class="barra" style="--alto-barra:${Math.max(2, Math.round(d.total / mayor * 80))}px" aria-hidden="true"></span>
         <span aria-hidden="true">${d.inicial}</span><span class="solo-lectura">${cap(fDia(d.dia))} · ${dinero(d.total)}</span></li>`).join('')}
     </ul>
+    <button class="link ver-reportes" data-act="ventasInicio">Ver reportes ${IC.siguiente}</button>
   </section>`;
 }
 
@@ -774,11 +776,15 @@ function abrirAvisosInicio(filtro){
   pintarAvisosInicio(d);
 }
 function pintarAvisosInicio(d){
-  const titulo = CONTADORES_INICIO[d.dataset.filtro] || 'Necesita atención';
+  const titulo = CONTADORES_INICIO[d.dataset.filtro] || 'Pendientes';
   const scroll = $('.hoja-cuerpo', d)?.scrollTop || 0;
   const activo = d.contains(document.activeElement) ? document.activeElement : null;
+  const avisos = avisosInicio(), filtro = d.dataset.filtro;
+  const chips = [['', 'Todos'], ...Object.entries(CONTADORES_INICIO)].map(([f, texto]) =>
+    opcion('filtroAvisos', f, f ? `${texto} · ${avisos[f].length}` : texto, filtro === f, 'chip')).join('');
   d.innerHTML = cabecera(titulo, '', true) + `<div class="hoja-cuerpo"><div class="hoja-in">
-    ${filasAtencion(avisosInicio(), d.dataset.filtro)}</div></div>`;
+    <div class="chips scroll" role="group" aria-label="Filtrar pendientes">${chips}</div>
+    ${filasAtencion(avisos, filtro)}</div></div>`;
   $('.hoja-cuerpo', d).scrollTop = scroll;
   cargarFotos(d);
   if(activo && !activo.isConnected && !enfocarControl(activo, d)) $('button[data-act="cerrar"]', d).focus({preventScroll:true});
@@ -807,30 +813,27 @@ function vInicio(){
   const avisos = avisosInicio(), pc = porCobrar();
   const cantidad = Object.values(avisos).reduce((n, lista) => n + lista.length, 0);
   const tieneAvisos = cantidad > 0;
+  // Tres acciones del día a día. «Contar inventario» vive en Inventario y en Más.
+  const acciones = ['vender', 'usar', 'entrada'];
   return `<header class="top cab-inicio">
     <div class="marca-inicio"><img src="emblema.png" class="emblema" alt="" width="128" height="115">
       <div><img src="logo-texto.png" class="logo-texto" alt="SPARATI" width="210" height="33">
         <h1>${saludoInicio(hoy)}${nombre ? ', ' + esc(nombre) : ''}</h1><div class="sub">${cap(fDia(iso(hoy)))}</div></div>
     </div>
-    <button class="icon-btn avisos-inicio" data-act="avisosInicio" aria-label="Avisos${tieneAvisos ? ', ' + cantidad + ' pendientes' : ''}">${IC.campana}
-      ${tieneAvisos ? `<span aria-hidden="true">${cantidad > 99 ? '99+' : cantidad}</span>` : ''}</button>
   </header>
-  ${buscador('Buscar en SPARATI', {id:'qInicio', valor:U.qInicio, escaneo:'global', etiqueta:'Buscar producto o paciente'})}
+  ${buscador('Buscar producto o paciente', {id:'qInicio', valor:U.qInicio, escaneo:'global', etiqueta:'Buscar producto o paciente'})}
   <div id="resultadosInicio" class="lista-productos" hidden></div>
   <div class="contenido-inicio" id="contenidoInicio">
     ${invitacionInstalar()}
-    <div class="acciones-inicio" role="group" aria-label="Acciones rápidas">
-      ${Object.entries(ACCIONES_INICIO).map(([clave, {titulo, icono, accion}]) => `<button data-act="${accion || 'selectorInicio'}" data-accion="${clave}">
-        <span>${IC[icono]}</span>${clave === 'conteo' && E.conteo ? 'Retomar conteo' : titulo}</button>`).join('')}
-    </div>
-    ${tarjetaVentasInicio(hoy)}
-    <div class="contadores-inicio" role="group" aria-label="Resumen de avisos">
-      ${Object.entries(CONTADORES_INICIO).map(([clase, titulo]) => `<button class="contador-inicio ${clase}" data-act="avisosInicio" data-filtro="${clase}">
-        <b>${avisos[clase].length}</b><span>${titulo}</span></button>`).join('')}
+    <div class="acciones-inicio" role="group" aria-label="¿Qué quieres hacer?">
+      ${acciones.map(clave => {
+        const {titulo, icono, accion} = ACCIONES_INICIO[clave];
+        return `<button data-act="${accion || 'selectorInicio'}" data-accion="${clave}"><span>${IC[icono]}</span>${titulo}</button>`;
+      }).join('')}
     </div>
     <section class="atencion-inicio" aria-labelledby="tituloAtencion">
-      <div class="card-cab"><h2 class="titulo-seccion" id="tituloAtencion">Necesita atención</h2>
-        ${tieneAvisos ? '<button class="link" data-act="avisosInicio">Ver todo</button>' : ''}</div>
+      <div class="card-cab"><h2 class="titulo-seccion" id="tituloAtencion">Pendientes${tieneAvisos ? ` <span class="cuenta-pendientes num">${cantidad}</span>` : ''}</h2>
+        ${tieneAvisos ? '<button class="link" data-act="avisosInicio">Ver todos</button>' : ''}</div>
       ${filasAtencion(avisos, '', true)}
     </section>
     ${pc.length ? `<section class="card pendiente-inicio"><div class="card-cab"><h2 class="titulo-seccion">Por cobrar</h2>
@@ -839,12 +842,42 @@ function vInicio(){
         <div class="d">${esc(fCorta(v.fecha))} · ${esc(nombreVisible(v.items.map(i => i.nombre).join(', ')))}</div></div>
         <span class="pill warn num">${dinero(totalVenta(v))}</span></button>`).join('')}
     </section>` : ''}
+    ${tarjetaVentasInicio(hoy)}
     ${!productos().length ? `<section class="card"><h2 class="titulo-seccion">Agrega tus primeros productos</h2>
       <div class="acc-grid"><button class="btn" data-act="nuevoProd" data-tipo="venta">${IC.mas} Para vender</button>
         <button class="btn gold" data-act="nuevoProd" data-tipo="uso">${IC.mas} Uso en spa</button></div>
       ${nombre === 'Jonathan' ? '<button class="btn ghost" data-act="recibir">Recibir el inventario de Elba</button>' : ''}</section>` : ''}
-    <button class="link ajustes-inicio" data-act="ajustes">${IC.ajustes} Ajustes</button>
   </div>`;
+}
+
+// Pantalla «Más»: todo lo que se usa de vez en cuando, en un solo lugar.
+function filaMas(act, icono, titulo, detalle = '', attrs = ''){
+  return `<button class="fila-mas" data-act="${act}" ${attrs}><span class="fila-mas-icono">${IC[icono]}</span>
+    <span class="tx"><b>${titulo}</b>${detalle ? `<span class="m">${detalle}</span>` : ''}</span>${IC.siguiente}</button>`;
+}
+function vMas(){
+  const nombre = quien(), {envio} = E.sync;
+  return `<header class="top"><h1>Más</h1></header>
+    <section class="grupo-mas" aria-labelledby="masNegocio"><h2 id="masNegocio">Tu negocio</h2>
+      <div class="filas">
+        ${filaMas('tab', 'reportes', 'Reportes y ventas', 'Ventas del mes, cabina, PDF y Excel', 'data-tab="ventas"')}
+        ${filaMas('compras', 'bolsa', 'Lista para pedir', 'Lo que se está terminando')}
+        ${filaMas('conteo', 'conteo', E.conteo ? 'Retomar conteo' : 'Contar inventario', E.conteo ? 'Tienes un conteo a medias' : 'Revisa cuánto hay en el estante')}
+        ${filaMas('etiquetasQR', 'etiqueta', 'Etiquetas QR', 'Para imprimir y pegar en los productos')}
+      </div>
+    </section>
+    ${nombre ? `<section class="grupo-mas" aria-labelledby="masCelulares"><h2 id="masCelulares">Entre celulares</h2>
+      <div class="filas">
+        ${filaMas('enviar', 'sync', 'Enviar a ' + esc(otro()), 'Último envío ' + haceTxt(envio))}
+        ${filaMas('recibir', 'entrada', 'Recibir de ' + esc(otro()), 'Abre el archivo que te mandó')}
+      </div>
+    </section>` : ''}
+    <section class="grupo-mas" aria-labelledby="masCuenta"><h2 id="masCuenta">Tu información</h2>
+      <div class="filas">
+        ${filaMas('respaldo', 'pdf', 'Copia de seguridad', 'Guárdala por si cambias de celular')}
+        ${filaMas('ajustes', 'ajustes', 'Ajustes', 'Tema, letra grande, categorías y más')}
+      </div>
+    </section>`;
 }
 
 const ORDEN_INVENTARIO = {nombre:'Por nombre', stock:'Menor stock', venta:'Última venta'};
@@ -895,6 +928,34 @@ function resumenInventario(ps, tipo){
   </div>`;
 }
 
+function lineaInventario(ps, tipo){
+  let valor = 0;
+  for(const p of ps) valor += Math.max(0, stockDe(p.id)) * ((tipo === 'venta' ? p.precio : p.costo) || 0);
+  return `${ps.length} ${ps.length === 1 ? 'producto' : 'productos'} · <span class="num">${dinero(valor)}</span>${tipo === 'uso' ? ' a costo' : ''}`;
+}
+function abrirOpcionesInventario(){
+  const d = abrirCapa('', {tipo:'opcionesInventario'});
+  pintarOpcionesInventario(d);
+}
+function pintarOpcionesInventario(d){
+  const tipo = U.tipo, ps = productos(tipo);
+  const activo = d.contains(document.activeElement) ? document.activeElement : null;
+  d.innerHTML = cabecera('Opciones', '', true) + `<div class="hoja-cuerpo"><div class="hoja-in opciones-inventario">
+    <section class="campo"><span class="lbl" id="ordenInventario">Ordenar la lista</span>
+      <div class="seg" role="group" aria-labelledby="ordenInventario">${Object.entries(ORDEN_INVENTARIO).map(([v, nombre]) =>
+        opcion('ordenInventario', v, nombre, U.orden[tipo] === v)).join('')}</div></section>
+    <section class="campo"><span class="lbl">Herramientas</span>
+      <div class="filas">
+        ${filaMas('compras', 'bolsa', 'Lista para pedir', 'Lo que se está terminando')}
+        ${filaMas('conteo', 'conteo', E.conteo ? 'Retomar conteo' : 'Contar inventario', E.conteo ? 'Tienes un conteo a medias' : 'Revisa cuánto hay en el estante')}
+        ${filaMas('etiquetasQR', 'etiqueta', 'Etiquetas QR', 'Para imprimir y pegar en los productos')}
+      </div></section>
+    <section class="campo"><span class="lbl">${tipo === 'uso' ? 'Uso en spa' : 'Para vender'} en números</span>
+      ${resumenInventario(ps, tipo)}</section>
+  </div></div>`;
+  if(activo && !activo.isConnected) enfocarControl(activo, d);
+}
+
 function vLista(tipo){
   const ps = productos(tipo);
   const cats = categoriasVisibles(ps.map(p => p.cat)).sort((a, b) => a.localeCompare(b, 'es'));
@@ -910,16 +971,9 @@ function vLista(tipo){
     <div class="chips scroll filtros-inventario" data-tipo="${tipo}" role="group" aria-label="Filtrar productos">
       ${filtros.map(([f, texto]) => opcion('filtro', f, texto, U.filtro[tipo] === f, 'chip')).join('')}
     </div>
-    ${resumenInventario(ps, tipo)}
-    <div class="controles-inventario">
-      <button class="link" data-act="compras">${IC.bolsa} Lista de compras</button>
-      <button class="link" data-act="conteo" ${E.conteo ? 'aria-label="Retomar conteo"' : ''}>${IC.conteo} ${E.conteo ? 'Retomar' : 'Contar'}</button>
-      <button class="link" data-act="etiquetasQR">${IC.etiqueta} Etiquetas QR</button>
-      <label class="orden-inventario"><span class="solo-lectura">Ordenar dentro de cada marca</span>
-        <select id="ordenProd">
-          ${Object.entries(ORDEN_INVENTARIO).map(([v, nombre]) =>
-            `<option value="${v}"${U.orden[tipo] === v ? ' selected' : ''}>${nombre}</option>`).join('')}
-        </select></label>
+    <div class="linea-inventario">
+      <span class="muted">${lineaInventario(ps, tipo)}</span>
+      <button class="link" data-act="opcionesInventario">${IC.ajustes} Opciones</button>
     </div>
     <div id="listaProd" class="lista-productos">${listaHTML(tipo, ps)}</div>`;
 }
@@ -968,7 +1022,9 @@ function pildoraStock(p, avs = avisosDe(p)){
   const s = stockDe(p.id), cantidad = fCant(s);
   const bajo = stockBajo(p, s);
   const fechas = avs.filter(a => a.clase === 'fecha');
-  const estado = bajo ? 'bad' : fechas.length ? 'warn' : 'ok';
+  // «Alcanza para pocos días» también es aviso: así la lista coincide con la ficha.
+  const pocos = avs.some(a => a.clase === 'stock' && a.nivel === 'warn');
+  const estado = bajo ? 'bad' : fechas.length || pocos ? 'warn' : 'ok';
   return `<span class="pill stock ${estado}" title="${esc(fCant(s, uTxt(s, p.unidad)))}">${bajo ? textoStock(s) : cantidad}</span>`;
 }
 const textoStock = s => s <= 0 ? 'Agotado' : `${s === 1 ? 'Queda' : 'Quedan'} ${fCant(s)}`;
@@ -1171,7 +1227,7 @@ function vReportes(){
   const contenido = {ventas:reporteVentasHTML, cabina:reporteCabinaHTML, inventario:reporteInventarioHTML}[reporte](r);
   const enlace = waLink('', textoReporte(r));
   return `<section class="reporte" aria-label="Reportes">
-    <header class="top no-imprimir-reporte"><h1>Reportes</h1></header>
+    <header class="top cab-con-volver no-imprimir-reporte"><button class="icon-btn" data-act="tab" data-tab="mas" aria-label="Volver a Más">${IC.volver}</button><h1>Reportes</h1></header>
     <div class="mes no-imprimir-reporte">
       <button data-act="mes" data-d="-1" aria-label="Mes anterior">${IC.volver}</button>
       <b>${nombreMes(mes)}</b>
@@ -1546,6 +1602,7 @@ function refrescar(){
     if(el.dataset.tipo === 'compras') pintarCompras(el);
     if(el.dataset.tipo === 'avisosInicio') pintarAvisosInicio(el);
     if(el.dataset.tipo === 'selectorInicio') pintarSelectorInicio(el);
+    if(el.dataset.tipo === 'opcionesInventario') pintarOpcionesInventario(el);
   }
 }
 function recargarEstadoSiCambio(){
@@ -2094,8 +2151,7 @@ function formVenta(id, prodId, paciente){
     items:v ? v.items.map(i => ({...i, cant:fCant(i.cant), precio:dineroIn(i.precio)})) : [],
     lista, recientes:recientesVenta(lista), guardar:guardarVenta};
   if(prodId) agregarItem(prodId);
-  const escanear = `<button class="btn sm soft escaner-venta" data-act="escanear" data-modo="vender" aria-label="Escanear código de barras">${IC.escaneo} Escanear</button>`;
-  const d = abrirCapa(cabecera(v ? 'Editar venta' : 'Nueva venta', escanear, true) + `
+  const d = abrirCapa(cabecera(v ? 'Editar venta' : 'Nueva venta', '', true) + `
     <div class="hoja-cuerpo"><div class="hoja-in">
       <section class="card paciente-venta" aria-label="Paciente"></section>
       ${buscador('Buscar producto', {campo:'buscar', escaneo:'vender'})}
@@ -4211,6 +4267,18 @@ const ACT = {
   cerrar(){ cerrarCapa(); },
   ajustes(){ abrirAjustes(); },
   avisosInicio(b){ abrirAvisosInicio(b.dataset.filtro); },
+  filtroAvisos(b){
+    const d = b.closest('[data-tipo="avisosInicio"]');
+    d.dataset.filtro = b.dataset.v;
+    pintarAvisosInicio(d);
+  },
+  opcionesInventario(){ abrirOpcionesInventario(); },
+  ordenInventario(b){
+    U.orden[U.tipo] = b.dataset.v;
+    if(esInventario(U.tab)) pintarListaProductos();
+    const d = b.closest('[data-tipo="opcionesInventario"]');
+    if(d) pintarOpcionesInventario(d);
+  },
   selectorInicio(b){ abrirSelectorInicio(b.dataset.accion); },
   ventasInicio(){
     U.mes = hoyISO().slice(0, 7);

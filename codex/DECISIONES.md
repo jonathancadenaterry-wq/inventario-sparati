@@ -133,3 +133,16 @@ _Codex: anota aquí cada decisión pequeña (qué, por qué, fecha)._
 - Categorías y los selectores de Ajustes usan el magenta de cada tema como fondo de la opción activa. En claro el texto es blanco y en oscuro usa el color del fondo general. Se mantiene el relieve del diseño en los selectores de Inventario y Reportes.
 - Los títulos de pantalla comparten 29 px con la letra normal y escalan con la preferencia de letra grande. «Avanzado» conserva la apertura nativa de `details` y usa la misma fila y flecha que las otras opciones. El final de Ajustes reserva el alto de la barra inferior y el área segura.
 - Los campos de Plantillas crecen con `field-sizing: content`. Si el navegador carece de esa propiedad, se mide el contenido al abrir la hoja, al escribir y al cambiar el ancho de la pantalla.
+
+## 11-dic-2026 · Rediseño para una sola persona (Claude, a pedido de Jonathan)
+
+Pedido: que la app sea fácil, bonita y tranquila para Elba, sin perder funciones. Solo cambia la interfaz de `prueba/`; el formato de datos, el intercambio entre celulares y `MIGRACION.md` quedan igual.
+
+- Barra inferior: Inicio · Inventario · Vender · Pacientes · Más. «Más» (`#mas`) reúne lo de uso ocasional: Reportes y ventas, Lista para pedir, Contar inventario, Etiquetas QR, Enviar/Recibir, Copia de seguridad y Ajustes. Reportes tiene botón para volver a Más y la barra marca «Más» mientras se ve.
+- Inicio: saludo, buscador, tres acciones grandes (Vender, Usé en cabina, Llegó mercadería), una sola tarjeta «Pendientes» con el total y «Ver todos», «Por cobrar» y la tarjeta del mes en blanco con «Ver reportes». Se quitaron la campana, los tres contadores y el enlace a Ajustes porque repetían lo mismo con números distintos.
+- La hoja de pendientes tiene filtros (Todos, Por terminarse, Vencen pronto, Pacientes por recordar) con su cantidad, así no se pierde lo que hacían los contadores.
+- Inventario: debajo de los filtros queda una línea con cantidad de productos y valor, y «Opciones» abre una hoja con el orden de la lista, las herramientas y las cifras.
+- Nueva venta: se quitó el segundo botón Escanear de la cabecera; queda el del buscador.
+- La píldora de stock se pone ámbar cuando «Alcanza para unos N días», igual que en la ficha.
+- El aviso de Inventario en la barra es un punto discreto sin número.
+- Pendiente: `codex/pruebas/correr.py` busca elementos que ya no están (contadores, campana, `#ordenProd`, estadísticas a la vista, Escanear en la cabecera de la venta). Hay que ajustar esas pruebas antes de publicar.
